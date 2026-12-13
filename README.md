@@ -187,6 +187,8 @@ root = true
 ktlint_quare_injected-realtime = disabled
 # Composable name suffixes this project allows on top of the built-in ones (spaces or commas)
 ktlint_quare_composable_extra_suffixes = Artwork, Waveform
+# Java and C / Objective-C functions this project calls by position (quare:named-arguments-required)
+ktlint_quare_named_arguments_ignored_callees = decodeByteArray, setProgress, memcpy, NSMakeRect
 # Lets quare:when-entry-single-statement-braces unbrace every one-line branch (see below)
 ktlint_standard_when-entry-bracing = disabled
 
@@ -236,7 +238,7 @@ Autocorrect: "Yes" means `--format` fixes it; "No" means you fix it by hand.
 | `manual-time-unit-conversion` | Products of literals that convert time units, like `60 * 1000` or `24 * 60 * 60`, use `kotlin.time.Duration` | No |
 | `max-file-length` | A file has at most 600 lines (fixed) | No |
 | `named-arguments-on-separate-lines` | A call with two or more named arguments puts each argument, and the closing parenthesis, on its own line | Yes, unless the arguments contain a comment |
-| `named-arguments-required` | A call with three or more arguments names every one of them (then `named-arguments-on-separate-lines` puts each on its own line). Vararg builders (`listOf`, `mapOf`, `remember`, `combine`, `stringResource`, …), spread arguments, annotations and calls to a parameter or property of function type are skipped. Java methods can't take named arguments: suppress the call with `@Suppress("ktlint:quare:named-arguments-required")` | No |
+| `named-arguments-required` | A call with three or more arguments names every one of them (then `named-arguments-on-separate-lines` puts each on its own line). Vararg builders and effects (`listOf`, `mapOf`, `remember`, `combine`, `stringResource`, `LaunchedEffect`, `CompositionLocalProvider`, …), vararg functions of the same file, spread arguments, annotations, Gradle scripts (`.kts`) and calls to a parameter or property of function type are skipped. Java methods and Kotlin/Native C or Objective-C functions can't take named arguments: list their names in `ktlint_quare_named_arguments_ignored_callees` (spaces or commas), or suppress one call with `@Suppress("ktlint:quare:named-arguments-required")` | No |
 | `prefer-method-reference` | A lambda that only passes its one parameter to a function of the same file is a reference (`::fn`). Suspend and `@Composable` functions are skipped | No |
 | `prepare-scenario-in-given` | In a `@Test`, calls to `prepareScenario` sit under the `// Given` comment | No |
 | `prepare-scenario-last-member` | A function named `prepareScenario` is the last member of its class; only a companion object may follow | No |
