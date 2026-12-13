@@ -173,6 +173,93 @@ class NamedArgumentsRequiredRuleTest {
         linted.hasNoLintViolations()
     }
 
+    @Test
+    fun `GIVEN Compose effects and providers with three keys WHEN linting THEN reports nothing`() {
+        // Given
+        val code =
+            """
+            fun content() {
+                LaunchedEffect(text, line, count) { scroll() }
+                DisposableEffect(screen, host, isShown) { onDispose { } }
+                CompositionLocalProvider(LocalA provides a, LocalB provides b, LocalC provides c) { body() }
+            }
+            """.trimIndent()
+
+        // When
+        val linted = namedArgumentsRequiredRuleAssertThat(code)
+
+        // Then
+        linted.hasNoLintViolations()
+    }
+
+    @Test
+    fun `GIVEN a Gradle script WHEN linting THEN reports nothing`() {
+        // Given
+        val code =
+            """
+            buildConfigField("String", "APP_VERSION", version)
+            """.trimIndent()
+
+        // When
+        val linted = namedArgumentsRequiredRuleAssertThat(code).asKotlinScript()
+
+        // Then
+        linted.hasNoLintViolations()
+    }
+
+    @Test
+    fun `GIVEN a call to a vararg function of the same file WHEN linting THEN reports nothing`() {
+        // Given
+        val code =
+            """
+            private fun passage(bookId: String, vararg chapters: Int) = bookId to chapters
+
+            val genesis = passage("GENESIS", 1, 2)
+            """.trimIndent()
+
+        // When
+        val linted = namedArgumentsRequiredRuleAssertThat(code)
+
+        // Then
+        linted.hasNoLintViolations()
+    }
+
+    @Test
+    fun `GIVEN a callee listed in the editorconfig WHEN linting THEN reports nothing`() {
+        // Given
+        val code =
+            """
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, size)
+            """.trimIndent()
+
+        // When
+        val linted = namedArgumentsRequiredRuleAssertThat(code)
+            .withEditorConfigOverride(NamedArgumentsRequiredRule.IGNORED_CALLEES_PROPERTY to "memcpy, decodeByteArray")
+
+        // Then
+        linted.hasNoLintViolations()
+    }
+
+    @Test
+    fun `GIVEN a callee not listed in the editorconfig WHEN linting THEN reports the first argument`() {
+        // Given
+        val code =
+            """
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, size)
+            """.trimIndent()
+
+        // When
+        val linted = namedArgumentsRequiredRuleAssertThat(code)
+            .withEditorConfigOverride(NamedArgumentsRequiredRule.IGNORED_CALLEES_PROPERTY to "memcpy createBitmap")
+
+        // Then
+        linted.hasLintViolationWithoutAutoCorrect(
+            line = 1,
+            col = 44,
+            detail = VIOLATION_MESSAGE,
+        )
+    }
+
     private companion object {
         const val VIOLATION_MESSAGE = "A call with three or more arguments names each of them"
     }
